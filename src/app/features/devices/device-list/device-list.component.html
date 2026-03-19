@@ -1,0 +1,41 @@
+﻿<section class="iot-card p-4">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold text-slate-800">Inventario de dispositivos</h1>
+      <p class="text-sm text-slate-500">Estado operativo en tiempo real por sensor.</p>
+    </div>
+
+    <input type="text" [formControl]="searchControl" placeholder="Buscar por nombre, tipo o ubicacion" class="iot-input max-w-xs" />
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="iot-table-head text-left">
+          <th class="px-3 py-2">Dispositivo</th>
+          <th class="px-3 py-2">Tipo</th>
+          <th class="px-3 py-2">Ubicacion</th>
+          <th class="px-3 py-2">Lectura</th>
+          <th class="px-3 py-2">Estado</th>
+          <th class="px-3 py-2">Accion</th>
+        </tr>
+      </thead>
+
+      <tbody *ngIf="rows$ | async as rows">
+        <tr class="iot-table-row" *ngFor="let row of rows">
+          <td class="px-3 py-3">
+            <p class="font-medium text-slate-900">{{ row.name }}</p>
+            <p class="text-xs text-slate-500">{{ row.id }}</p>
+          </td>
+          <td class="px-3 py-3 capitalize text-slate-700">{{ row.type }}</td>
+          <td class="px-3 py-3 text-slate-700">{{ row.location }}</td>
+          <td class="px-3 py-3 font-semibold text-slate-800">{{ row.reading | unitFormat: row.unit }}</td>
+          <td class="px-3 py-3"><app-status-badge [tone]="row.status" [label]="row.status"></app-status-badge></td>
+          <td class="px-3 py-3">
+            <a [routerLink]="['/devices', row.id]" class="iot-btn-secondary inline-flex px-2 py-1 text-xs">Ver detalle</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

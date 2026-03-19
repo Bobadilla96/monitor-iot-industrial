@@ -1,0 +1,32 @@
+﻿<section class="iot-card p-4">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold text-slate-800">Centro de alertas</h1>
+      <p class="text-sm text-slate-500">Total pendientes: {{ pendingCount$ | async }}</p>
+    </div>
+  </div>
+
+  <div class="space-y-2" *ngIf="alerts$ | async as alerts">
+    <article class="rounded-lg border border-sky-100 bg-sky-50/40 p-3" *ngFor="let alert of alerts">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="mb-1 flex items-center gap-2">
+            <app-status-badge [tone]="tone(alert.severity)" [label]="alert.severity"></app-status-badge>
+            <p class="text-xs text-slate-500">{{ alert.timestamp | date: 'short' }}</p>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">{{ alert.deviceName }}</p>
+          <p class="text-sm text-slate-600">{{ alert.message }}</p>
+        </div>
+
+        <button
+          type="button"
+          (click)="acknowledge(alert.id)"
+          [disabled]="alert.acknowledged"
+          class="iot-btn-secondary px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ alert.acknowledged ? 'Reconocida' : 'Reconocer' }}
+        </button>
+      </div>
+    </article>
+  </div>
+</section>

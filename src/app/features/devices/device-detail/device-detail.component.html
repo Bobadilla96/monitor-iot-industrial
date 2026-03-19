@@ -1,0 +1,82 @@
+﻿<section class="space-y-6" *ngIf="device$ | async as device; else notFoundTpl">
+  <div class="iot-card flex flex-wrap items-start justify-between gap-3 p-4">
+    <div>
+      <a routerLink="/devices" class="iot-link text-xs font-semibold">← Volver a dispositivos</a>
+      <h1 class="mt-2 text-xl font-semibold text-slate-800">{{ device.name }}</h1>
+      <p class="text-sm text-slate-500">{{ device.location }} · {{ device.type }}</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <app-status-badge [tone]="device.status" [label]="device.status"></app-status-badge>
+      <button type="button" (click)="exportCsv()" class="iot-btn-secondary px-3 py-1.5 text-xs">Exportar CSV</button>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4" *ngIf="latestReading$ | async as latest">
+    <article class="iot-card p-4">
+      <p class="iot-metric-label">Ultima lectura</p>
+      <p class="mt-2 text-2xl font-semibold text-slate-800">{{ latest?.value | unitFormat: device.unit }}</p>
+    </article>
+
+    <article class="iot-card p-4">
+      <p class="iot-metric-label">Umbral minimo</p>
+      <p class="mt-2 text-2xl font-semibold text-slate-800">{{ device.minThreshold | number: '1.0-1' }} {{ device.unit }}</p>
+    </article>
+
+    <article class="iot-card p-4">
+      <p class="iot-metric-label">Umbral maximo</p>
+      <p class="mt-2 text-2xl font-semibold text-slate-800">{{ device.maxThreshold | number: '1.0-1' }} {{ device.unit }}</p>
+    </article>
+
+    <article class="iot-card p-4">
+      <p class="iot-metric-label">Latencia simulada</p>
+      <p class="mt-2 text-2xl font-semibold text-slate-800">{{ latest?.latencyMs ?? 0 }} ms</p>
+    </article>
+  </div>
+
+  <section class="iot-card p-4">
+    <h2 class="mb-4 text-base font-semibold text-slate-800">Grafico en tiempo real</h2>
+
+    <ngx-charts-line-chart
+      [results]="chartData$ | async"
+      [legend]="true"
+      [xAxis]="true"
+      [yAxis]="true"
+      [autoScale]="true"
+      [showXAxisLabel]="false"
+      [showYAxisLabel]="false"
+      [animations]="true"
+      [timeline]="false"
+      [roundDomains]="true"
+      [view]="chartView"
+    ></ngx-charts-line-chart>
+  </section>
+
+  <section class="iot-card p-4">
+    <h2 class="mb-3 text-base font-semibold text-slate-800">Alertas del dispositivo</h2>
+
+    <div class="space-y-2" *ngIf="alerts$ | async as alerts">
+      <article class="rounded-lg border border-sky-100 bg-sky-50/40 p-3" *ngFor="let alert of alerts">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-sm font-medium text-slate-700">{{ alert.message }}</p>
+          <button
+            type="button"
+            (click)="acknowledge(alert.id)"
+            [disabled]="alert.acknowledged"
+            class="iot-btn-secondary px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ alert.acknowledged ? 'Reconocida' : 'Reconocer' }}
+          </button>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">{{ alert.timestamp | date: 'short' }}</p>
+      </article>
+    </div>
+  </section>
+</section>
+
+<ng-template #notFoundTpl>
+  <section class="iot-card p-6">
+    <h2 class="text-lg font-semibold text-slate-800">Dispositivo no encontrado</h2>
+    <a routerLink="/devices" class="iot-link mt-3 inline-flex text-sm font-semibold">Volver a la lista</a>
+  </section>
+</ng-template>
