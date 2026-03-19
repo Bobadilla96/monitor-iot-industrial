@@ -4,3 +4,4 @@
   timestamp: Date;
   latencyMs?: number;
 }
+

@@ -22,3 +22,4 @@ export const MOCK_ALERTS_HISTORY: Alert[] = [
     acknowledged: true
   }
 ];
+

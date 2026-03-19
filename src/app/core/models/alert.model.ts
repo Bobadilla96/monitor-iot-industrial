@@ -18,3 +18,4 @@ export interface AlertConfig {
   maxThreshold: number;
   enabled: boolean;
 }
+

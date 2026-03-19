@@ -1,16 +1,17 @@
-﻿import { Injectable } from '@angular/core';
+﻿import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subject, Subscription, filter, map } from 'rxjs';
-import { Alert, AlertSeverity } from '../models/alert.model';
-import { Device, DeviceStatus } from '../models/device.model';
-import { SensorReading } from '../models/sensor-reading.model';
+import { Alert, AlertSeverity } from '../../core/models/alert.model';
+import { Device, DeviceStatus } from '../../core/models/device.model';
+import { SensorReading } from '../../core/models/sensor-reading.model';
 import { createSensorStream } from '../../mocks/sensor-data-generator';
-import { DevicesService } from './devices.service';
+import { DevicesService } from '../devices/devices.api';
 import { MOCK_ALERTS_HISTORY } from '../../mocks/alerts-history.mock';
 
 @Injectable({ providedIn: 'root' })
-export class SensorSimulatorService {
+export class SensorSimulatorService implements OnDestroy {
   private readonly readingBus = new Subject<SensorReading>();
-  private readonly streamSubscription = new Subscription();
+  private readonly deviceSyncSubscription = new Subscription();
+  private readonly deviceStreamSubscriptions = new Map<string, Subscription>();
   private readonly activeThresholdState = new Map<string, 'high' | 'low' | null>();
 
   private readonly latestReadingsSubject = new BehaviorSubject<Record<string, SensorReading>>({});
@@ -21,7 +22,18 @@ export class SensorSimulatorService {
 
   constructor(private readonly devicesService: DevicesService) {
     this.seedHistory();
-    this.startStreams();
+
+    this.deviceSyncSubscription.add(
+      this.devicesService.devices$.subscribe((devices) => {
+        this.syncDeviceStreams(devices);
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.deviceSyncSubscription.unsubscribe();
+    this.deviceStreamSubscriptions.forEach((subscription) => subscription.unsubscribe());
+    this.deviceStreamSubscriptions.clear();
   }
 
   getDeviceStream(deviceId: string): Observable<SensorReading> {
@@ -77,26 +89,93 @@ export class SensorSimulatorService {
     this.historyByDeviceSubject.next(seed);
   }
 
-  private startStreams(): void {
-    const devices = this.devicesService.getCurrentDevices().filter((device) => device.status !== 'offline');
+  private syncDeviceStreams(devices: Device[]): void {
+    const currentIds = new Set(devices.map((device) => device.id));
 
     devices.forEach((device) => {
-      this.activeThresholdState.set(device.id, null);
+      this.ensureHistorySeed(device);
 
-      const variance = this.getVariance(device);
-      const stream = createSensorStream(device.id, device.lastReading, variance, 2000);
+      const shouldHaveStream = device.status !== 'offline';
+      const hasStream = this.deviceStreamSubscriptions.has(device.id);
 
-      this.streamSubscription.add(
-        stream.subscribe((reading) => {
-          const enriched: SensorReading = {
-            ...reading,
-            latencyMs: Math.round(50 + Math.random() * 200)
-          };
+      if (shouldHaveStream && !hasStream) {
+        this.startStreamForDevice(device);
+      }
 
-          this.handleReading(device.id, enriched);
-        })
-      );
+      if (!shouldHaveStream && hasStream) {
+        this.stopStreamForDevice(device.id);
+      }
     });
+
+    Array.from(this.deviceStreamSubscriptions.keys()).forEach((deviceId) => {
+      if (!currentIds.has(deviceId)) {
+        this.stopStreamForDevice(deviceId);
+        this.dropDeviceCaches(deviceId);
+      }
+    });
+
+    const filteredAlerts = this.alertsSubject.value.filter((alert) => currentIds.has(alert.deviceId));
+    if (filteredAlerts.length !== this.alertsSubject.value.length) {
+      this.alertsSubject.next(filteredAlerts);
+    }
+  }
+
+  private startStreamForDevice(device: Device): void {
+    this.activeThresholdState.set(device.id, null);
+
+    const baseValue = this.latestReadingsSubject.value[device.id]?.value ?? device.lastReading;
+    const variance = this.getVariance(device);
+    const stream = createSensorStream(device.id, baseValue, variance, 2000);
+
+    const subscription = stream.subscribe((reading) => {
+      const enriched: SensorReading = {
+        ...reading,
+        latencyMs: Math.round(50 + Math.random() * 200)
+      };
+
+      this.handleReading(device.id, enriched);
+    });
+
+    this.deviceStreamSubscriptions.set(device.id, subscription);
+  }
+
+  private stopStreamForDevice(deviceId: string): void {
+    this.deviceStreamSubscriptions.get(deviceId)?.unsubscribe();
+    this.deviceStreamSubscriptions.delete(deviceId);
+    this.activeThresholdState.delete(deviceId);
+  }
+
+  private ensureHistorySeed(device: Device): void {
+    const history = this.historyByDeviceSubject.value;
+    if (history[device.id]) {
+      return;
+    }
+
+    const seededPoints = Array.from({ length: 6 }).map((_, index) => ({
+      deviceId: device.id,
+      value: device.lastReading,
+      timestamp: new Date(Date.now() - (6 - index) * 2000),
+      latencyMs: Math.round(40 + Math.random() * 80)
+    }));
+
+    this.historyByDeviceSubject.next({
+      ...history,
+      [device.id]: seededPoints
+    });
+  }
+
+  private dropDeviceCaches(deviceId: string): void {
+    const latest = { ...this.latestReadingsSubject.value };
+    if (latest[deviceId]) {
+      delete latest[deviceId];
+      this.latestReadingsSubject.next(latest);
+    }
+
+    const history = { ...this.historyByDeviceSubject.value };
+    if (history[deviceId]) {
+      delete history[deviceId];
+      this.historyByDeviceSubject.next(history);
+    }
   }
 
   private handleReading(deviceId: string, reading: SensorReading): void {
@@ -194,3 +273,5 @@ export class SensorSimulatorService {
     }
   }
 }
+
+

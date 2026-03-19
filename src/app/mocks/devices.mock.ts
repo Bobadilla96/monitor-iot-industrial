@@ -14,3 +14,4 @@ export const MOCK_DEVICES: Device[] = [
   { id: 'DEV-011', name: 'Temp Camara Fria', type: 'temperature', location: 'Logistica', status: 'online', unit: 'C', minThreshold: -5, maxThreshold: 8, lastReading: 3.1, lastUpdated: '2026-03-19T10:30:00', alertEnabled: true },
   { id: 'DEV-012', name: 'Presion Tanque 4', type: 'pressure', location: 'Planta 3', status: 'offline', unit: 'bar', minThreshold: 1, maxThreshold: 9, lastReading: 0, lastUpdated: '2026-03-19T08:00:00', alertEnabled: false }
 ];
+

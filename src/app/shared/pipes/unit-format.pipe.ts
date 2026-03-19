@@ -13,3 +13,4 @@ export class UnitFormatPipe implements PipeTransform {
     return `${value.toFixed(digits)} ${unit}`;
   }
 }
+

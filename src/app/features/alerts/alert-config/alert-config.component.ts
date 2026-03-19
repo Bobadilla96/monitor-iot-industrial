@@ -2,7 +2,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
-import { DevicesService } from '../../../core/services/devices.service';
+import { DevicesService } from '../../../api/devices/devices.api';
 
 interface AlertConfigRow {
   deviceId: string;
@@ -52,3 +52,4 @@ export class AlertConfigComponent {
     setTimeout(() => this.saved.set(false), 1500);
   }
 }
+

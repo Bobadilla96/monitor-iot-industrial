@@ -1,7 +1,7 @@
 ﻿import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { map } from 'rxjs';
-import { SensorSimulatorService } from '../../../core/services/sensor-simulator.service';
+import { SensorSimulatorService } from '../../../api/simulator/sensor-simulator.api';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 
 @Component({
@@ -27,3 +27,4 @@ export class AlertListComponent {
     return severity;
   }
 }
+

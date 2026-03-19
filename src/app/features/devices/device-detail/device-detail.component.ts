@@ -3,8 +3,8 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { combineLatest, distinctUntilChanged, firstValueFrom, map, switchMap } from 'rxjs';
-import { DevicesService } from '../../../core/services/devices.service';
-import { SensorSimulatorService } from '../../../core/services/sensor-simulator.service';
+import { DevicesService } from '../../../api/devices/devices.api';
+import { SensorSimulatorService } from '../../../api/simulator/sensor-simulator.api';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { UnitFormatPipe } from '../../../shared/pipes/unit-format.pipe';
 import { SensorReading } from '../../../core/models/sensor-reading.model';
@@ -107,3 +107,4 @@ export class DeviceDetailComponent {
     });
   }
 }
+

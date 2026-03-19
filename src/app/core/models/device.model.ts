@@ -14,3 +14,4 @@ export interface Device {
   lastUpdated: string;
   alertEnabled: boolean;
 }
+

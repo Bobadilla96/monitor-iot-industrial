@@ -9,3 +9,4 @@ import { RouterLink } from '@angular/router';
   templateUrl: './unauthorized.component.html'
 })
 export class UnauthorizedComponent {}
+

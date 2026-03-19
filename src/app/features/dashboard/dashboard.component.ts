@@ -2,8 +2,8 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { combineLatest, map } from 'rxjs';
-import { DevicesService } from '../../core/services/devices.service';
-import { SensorSimulatorService } from '../../core/services/sensor-simulator.service';
+import { DevicesService } from '../../api/devices/devices.api';
+import { SensorSimulatorService } from '../../api/simulator/sensor-simulator.api';
 import { Alert, AlertSeverity } from '../../core/models/alert.model';
 import { Device } from '../../core/models/device.model';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
@@ -138,3 +138,4 @@ export class DashboardComponent {
     });
   }
 }
+
